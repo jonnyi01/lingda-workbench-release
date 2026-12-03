@@ -14,8 +14,9 @@ $script:Repo = $PSScriptRoot
 $script:MarketName = 'lingda-workbench-bridge-local'
 $script:PluginName = 'lingda-workbench-bridge'
 $runtimeNames = @('LingdaWorkbench.exe', 'plugin/lingda-bridge.exe')
-$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.2.3/lingda-runtime-win64-v0.2.3.zip'
-$runtimeHash = '4da762155507e2ae5daa68cda3e64d840e642a8b0360c3e866de2018c5e771d4'
+$runtimeFileHashes = @('64124bb5e85e73bde458c819ada4029aa512bbcef5f47c4163f986a7144136b7', '207d90a70f7479379a7f01797b18c63e1ddcf78ac355c0da420ef5023d983b53')
+$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.2.4/lingda-runtime-win64-v0.2.4.zip'
+$runtimeHash = '3ddf5b04ff20ce57e2f703d17218dde46e4a7ba34d2cdbbdfcf58bde2597e95d'
 $mediaNames = @('bin/ffmpeg.exe', 'bin/ffprobe.exe')
 $mediaUrls = @(
   'https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip',
@@ -187,8 +188,12 @@ if ($Port -in $listenerPorts) {
 }
 $alreadyRunning=$Port -in $listenerPorts
 if ($Port -ne 5440) { $SkipPluginRegistration=$true }
-$missing=@($runtimeNames | Where-Object { -not (Test-Path -LiteralPath (Join-Path $script:Repo $_) -PathType Leaf) })
-$needRuntime=$UpdateRuntime.IsPresent -or $missing.Count -gt 0
+$needRuntime=$UpdateRuntime.IsPresent
+for ($index=0; -not $needRuntime -and $index -lt $runtimeNames.Count; $index++) {
+  $installed=Join-Path $script:Repo $runtimeNames[$index]
+  $needRuntime=-not (Test-Path -LiteralPath $installed -PathType Leaf) -or
+    (Get-FileHash -LiteralPath $installed).Hash -ne $runtimeFileHashes[$index]
+}
 $missingMedia=@($mediaNames | Where-Object { -not (Test-Path -LiteralPath (Join-Path $script:Repo $_) -PathType Leaf) })
 if ($needRuntime -or $missingMedia.Count -gt 0) {
   $stopOwned=$null
