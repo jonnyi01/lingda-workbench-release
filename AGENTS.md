@@ -26,6 +26,10 @@
 
 在原安装目录执行 `git pull --ff-only`，成功后重跑 `powershell -NoProfile -ExecutionPolicy Bypass -File .\install-and-start.ps1 -UpdateRuntime`。使用过指定端口或网关时继续传同一参数。保留 `data/` 和本地素材目录，禁止删目录、重置或重新克隆覆盖。更新后检查脚本输出的地址和原有项目。
 
+安装器默认给当前 Windows 用户开启每日更新任务，本机时间凌晨 3 点运行。客户须开机并登录 Windows。任务只采用最新公开正式版，遇到本目录的运行实例或本地代码改动就暂缓。本次升级以前已经安装的客户，需手动更新一次才能开通。
+
+客户要求关闭每日更新时，在原目录运行 `powershell -NoProfile -ExecutionPolicy Bypass -File .\update-daily.ps1 -Disable`。再次开启用 `-Enable`。日常安装和手动更新都会尊重已保存的关闭偏好。
+
 ## 场景二：客户日常制作
 
 客户不会说工具名。你负责把大白话翻译成工作台工具调用。**每次写操作前先读当前版本**。

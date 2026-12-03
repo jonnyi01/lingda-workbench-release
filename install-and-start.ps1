@@ -4,6 +4,7 @@ param(
   [int]$Port = 5440,
   [string]$GatewayUrl,
   [Alias('Update')][switch]$UpdateRuntime,
+  [switch]$PrepareOnly,
   [switch]$NoBrowser,
   [switch]$SkipPluginRegistration
 )
@@ -64,6 +65,19 @@ function Get-PortOwner {
     return [pscustomobject]@{ pid = $conn.OwningProcess; name = $name }
   } catch {
     return $null
+  }
+}
+
+function Enable-DailyUpdates {
+  try { & (Join-Path $script:Repo 'update-daily.ps1') -Register }
+  catch { Warn '未能注册每日更新，仍可手动更新。' }
+}
+
+function Assert-WorkbenchIdle {
+  $owned=@($app,$bridgeExe)
+  $running=Get-CimInstance Win32_Process -Filter "Name='LingdaWorkbench.exe' OR Name='lingda-bridge.exe'"
+  if($running | Where-Object { -not $_.ExecutablePath -or $_.ExecutablePath -in $owned }){
+    throw '工作台正在使用，后台更新暂缓。'
   }
 }
 
@@ -170,6 +184,18 @@ $app = Join-Path $script:Repo 'LingdaWorkbench.exe'
 $bridgeExe = Join-Path $script:Repo 'plugin\lingda-bridge.exe'
 $ffmpeg = Join-Path $script:Repo 'bin\ffmpeg.exe'
 $probe = Join-Path $script:Repo 'bin\ffprobe.exe'
+if($PrepareOnly){
+  try{
+    Assert-WorkbenchIdle
+    $replace=$false
+    for($index=0; -not $replace -and $index -lt $runtimeNames.Count; $index++){
+      $installed=Join-Path $script:Repo $runtimeNames[$index]
+      $replace=-not (Test-Path -LiteralPath $installed -PathType Leaf) -or (Get-FileHash -LiteralPath $installed).Hash -ne $runtimeFileHashes[$index]
+    }
+    if($replace){Install-Runtime -BeforeReplace {Assert-WorkbenchIdle} -NeedRuntime $true -NeedMedia $false}
+    exit 0
+  }catch{Fail $_.Exception.Message}
+}
 # ---------------- 3. 端口 ----------------
 $digest = [Security.Cryptography.SHA256]::Create()
 try {
@@ -325,6 +351,7 @@ if ($pluginReady -and -not $SkipPluginRegistration) {
 }
 
 if ($alreadyRunning) {
+  Enable-DailyUpdates
   $runningUrl = 'http://127.0.0.1:' + $Port + '/#canvas'
   Say ''
   Say '工作台已经在运行，无需重复启动：'
@@ -366,6 +393,7 @@ if ([int]$health.port -ne $Port) {
   Fail ('健康检查返回的端口是 ' + $health.port + '，与 ' + $Port + ' 不一致，已停止继续。')
 }
 Say ('健康检查通过：' + $health.product + ' / ' + $health.version + ' / FFmpeg=' + $health.ffmpeg)
+Enable-DailyUpdates
 
 try {
   $bridge = Invoke-WebRequest -UseBasicParsing -Uri ('http://127.0.0.1:' + $Port + '/api/codex/projects') -TimeoutSec 5
