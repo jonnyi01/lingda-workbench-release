@@ -14,9 +14,9 @@ $script:Repo = $PSScriptRoot
 $script:MarketName = 'lingda-workbench-bridge-local'
 $script:PluginName = 'lingda-workbench-bridge'
 $runtimeNames = @('LingdaWorkbench.exe', 'plugin/lingda-bridge.exe')
-$runtimeFileHashes = @('64124bb5e85e73bde458c819ada4029aa512bbcef5f47c4163f986a7144136b7', '207d90a70f7479379a7f01797b18c63e1ddcf78ac355c0da420ef5023d983b53')
-$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.2.4/lingda-runtime-win64-v0.2.4.zip'
-$runtimeHash = '3ddf5b04ff20ce57e2f703d17218dde46e4a7ba34d2cdbbdfcf58bde2597e95d'
+$runtimeFileHashes = @('595fd0be834a7318ebfeb3fab0af2cac923789c52a2bd1c8f07b4a0090504cdb', 'f16426aa4017f0a9ca1673afed0c49f66f5e14670793f5484676f8978db021fc')
+$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.2.5/lingda-runtime-win64-v0.2.5.zip'
+$runtimeHash = '7a9bf779a7cb90d2acd6cadefd63f1b150346e14d0588ce5cac3c81990df4e1f'
 $mediaNames = @('bin/ffmpeg.exe', 'bin/ffprobe.exe')
 $mediaUrls = @(
   'https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip',
