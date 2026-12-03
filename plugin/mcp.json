@@ -3,10 +3,8 @@
   "mcpServers": {
     "lingda_workbench_bridge": {
       "type": "stdio",
-      "command": "${PLUGIN_ROOT}/bin/node.exe",
-      "args": [
-        "${PLUGIN_ROOT}/server.mjs"
-      ]
+      "command": "${PLUGIN_ROOT}/lingda-bridge.exe",
+      "args": []
     }
   }
 }

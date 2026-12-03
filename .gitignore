@@ -2,6 +2,7 @@
 /bin/
 /LingdaWorkbench.exe
 /plugin/bin/
+/plugin/lingda-bridge.exe
 /.lifecycle/
 /.agents/plugins/marketplace.json
 /workbench-input/

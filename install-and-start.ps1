@@ -3,7 +3,7 @@
 param(
   [int]$Port = 5440,
   [string]$GatewayUrl,
-  [switch]$UpdateRuntime,
+  [Alias('Update')][switch]$UpdateRuntime,
   [switch]$NoBrowser,
   [switch]$SkipPluginRegistration
 )
@@ -13,9 +13,15 @@ $ProgressPreference = 'SilentlyContinue'
 $script:Repo = $PSScriptRoot
 $script:MarketName = 'lingda-workbench-bridge-local'
 $script:PluginName = 'lingda-workbench-bridge'
-$runtimeNames = @('LingdaWorkbench.exe', 'bin/ffmpeg.exe', 'bin/ffprobe.exe', 'plugin/bin/node.exe')
-$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.2.2/lingda-runtime-win64-v0.2.2.zip'
-$runtimeHash = 'f16e7d490f3c89197be09b385a498a8d9247953f2f168c2759167f9597b2ec30'
+$runtimeNames = @('LingdaWorkbench.exe', 'plugin/lingda-bridge.exe')
+$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.2.3/lingda-runtime-win64-v0.2.3.zip'
+$runtimeHash = '4da762155507e2ae5daa68cda3e64d840e642a8b0360c3e866de2018c5e771d4'
+$mediaNames = @('bin/ffmpeg.exe', 'bin/ffprobe.exe')
+$mediaUrls = @(
+  'https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip',
+  'https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.zip'
+)
+$mediaHash = '60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba'
 
 function Say {
   param([string]$Text)
@@ -60,32 +66,57 @@ function Get-PortOwner {
   }
 }
 
+function Get-VerifiedDownload {
+  param([string[]]$Urls,[string]$Expected,[string]$Target)
+  foreach ($url in $Urls) {
+    try {
+      Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $Target -TimeoutSec 900
+      if ((Get-FileHash -LiteralPath $Target).Hash -ne $Expected) { throw '归档校验失败。' }
+      return
+    } catch { $downloadFailure=$_.Exception.Message }
+  }
+  throw ('无法下载或校验 Windows 组件。' + $downloadFailure)
+}
+
 function Install-Runtime {
-  param([scriptblock]$BeforeReplace)
+  param([scriptblock]$BeforeReplace,[bool]$NeedRuntime,[bool]$NeedMedia)
   Add-Type -AssemblyName System.IO.Compression.FileSystem
   $scratch = Join-Path ([IO.Path]::GetTempPath()) ('lingda-runtime-' + [guid]::NewGuid().ToString('N'))
   $null = New-Item -ItemType Directory -Path $scratch
   $applied = @()
   try {
-    $zip = Join-Path $scratch 'runtime.zip'
-    Say '正在下载并校验 Windows 运行组件…'
     [Net.ServicePointManager]::SecurityProtocol = [Net.ServicePointManager]::SecurityProtocol -bor [Net.SecurityProtocolType]::Tls12
-    Invoke-WebRequest -UseBasicParsing -Uri $runtimeUrl -OutFile $zip -TimeoutSec 300
-    if ((Get-FileHash -LiteralPath $zip).Hash -ne $runtimeHash) { throw '下载包校验失败，请重新运行。' }
-    $archive = [IO.Compression.ZipFile]::OpenRead($zip)
-    try {
-      if ($archive.Entries.Count -ne ($runtimeNames.Count + 1) -or -not $archive.GetEntry('SHA256SUMS.txt')) {
-        throw '运行包目录结构不符合本版本。'
-      }
-      for ($index=0; $index -lt $runtimeNames.Count; $index++) {
-        $entry = $archive.GetEntry($runtimeNames[$index])
-        if (-not $entry) { $entry=$archive.GetEntry($runtimeNames[$index].Replace('/', '\')) }
-        if (-not $entry) { throw '运行包缺少必要组件。' }
-        [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,(Join-Path $scratch ("file-" + $index)))
-      }
-    } finally { $archive.Dispose() }
+    $installNames=@()
+    if ($NeedRuntime) {
+      Say '正在下载并校验灵搭运行组件…'
+      $archiveFile=Join-Path $scratch 'runtime.zip'
+      Get-VerifiedDownload -Urls @($runtimeUrl) -Expected $runtimeHash -Target $archiveFile
+      $archive=[IO.Compression.ZipFile]::OpenRead($archiveFile)
+      try {
+        foreach ($file in $runtimeNames) {
+          $entry=$archive.GetEntry($file)
+          if (-not $entry) { throw ('归档缺少 '+$file) }
+          [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,(Join-Path $scratch ('file-'+$installNames.Count)))
+          $installNames+=$file
+        }
+      } finally { $archive.Dispose() }
+    }
+    if ($NeedMedia) {
+      Say '正在下载并校验 Gyan 官方剪辑工具…'
+      $archiveFile=Join-Path $scratch 'ffmpeg.zip'
+      Get-VerifiedDownload -Urls $mediaUrls -Expected $mediaHash -Target $archiveFile
+      $archive=[IO.Compression.ZipFile]::OpenRead($archiveFile)
+      try {
+        foreach ($file in $mediaNames) {
+          $entry=$archive.GetEntry('ffmpeg-9.0.2-essentials_build/'+$file)
+          if (-not $entry) { throw ('官方剪辑工具包缺少 '+$file) }
+          [IO.Compression.ZipFileExtensions]::ExtractToFile($entry,(Join-Path $scratch ('file-'+$installNames.Count)))
+          $installNames+=$file
+        }
+      } finally { $archive.Dispose() }
+    }
     if ($BeforeReplace) { & $BeforeReplace }
-    foreach ($dir in @('bin','plugin','plugin/bin')) {
+    foreach ($dir in @('bin','plugin')) {
       $targetDir=Join-Path $script:Repo $dir
       if (Test-Path -LiteralPath $targetDir) {
         if ((Get-Item -LiteralPath $targetDir -Force).Attributes -band [IO.FileAttributes]::ReparsePoint) {
@@ -93,8 +124,8 @@ function Install-Runtime {
         }
       } else { $null=New-Item -ItemType Directory -Path $targetDir }
     }
-    for ($index=0; $index -lt $runtimeNames.Count; $index++) {
-      $target=Join-Path $script:Repo $runtimeNames[$index]
+    for ($index=0; $index -lt $installNames.Count; $index++) {
+      $target=Join-Path $script:Repo $installNames[$index]
       $stage=$target+'.lingda-'+[guid]::NewGuid().ToString('N')
       try {
         [IO.File]::Copy((Join-Path $scratch ("file-" + $index)),$stage)
@@ -129,7 +160,7 @@ function Install-Runtime {
 }
 
 $app = Join-Path $script:Repo 'LingdaWorkbench.exe'
-$node = Join-Path $script:Repo 'plugin\bin\node.exe'
+$bridgeExe = Join-Path $script:Repo 'plugin\lingda-bridge.exe'
 $ffmpeg = Join-Path $script:Repo 'bin\ffmpeg.exe'
 $probe = Join-Path $script:Repo 'bin\ffprobe.exe'
 # ---------------- 3. 端口 ----------------
@@ -151,7 +182,9 @@ if ($Port -in $listenerPorts) {
 $alreadyRunning=$Port -in $listenerPorts
 if ($Port -ne 5440) { $SkipPluginRegistration=$true }
 $missing=@($runtimeNames | Where-Object { -not (Test-Path -LiteralPath (Join-Path $script:Repo $_) -PathType Leaf) })
-if ($UpdateRuntime -or $missing.Count) {
+$needRuntime=$UpdateRuntime.IsPresent -or $missing.Count -gt 0
+$missingMedia=@($mediaNames | Where-Object { -not (Test-Path -LiteralPath (Join-Path $script:Repo $_) -PathType Leaf) })
+if ($needRuntime -or $missingMedia.Count -gt 0) {
   $stopOwned=$null
   if ($alreadyRunning) {
     $stopOwned={
@@ -163,11 +196,9 @@ if ($UpdateRuntime -or $missing.Count) {
       if (-not $process.HasExited) { throw '工作台未退出，请关闭当前工作台后重试。' }
     }
   }
-  try { Install-Runtime -BeforeReplace $stopOwned } catch { Fail ('无法更新运行组件。' + $_.Exception.Message) }
+  try { Install-Runtime -BeforeReplace $stopOwned -NeedRuntime $needRuntime -NeedMedia ($missingMedia.Count -gt 0) } catch { Fail ('无法更新运行组件。' + $_.Exception.Message) }
   $alreadyRunning=$false
 }
-$nodeVersion = (& $node --version) 2>$null
-if ($LASTEXITCODE -ne 0) { Fail '内置运行组件无法启动，请确认使用 Windows x64。' }
 Say ('工作台端口：' + $Port)
 
 # ---------------- 4. Codex 插件注册 ----------------
@@ -336,7 +367,6 @@ $url = 'http://127.0.0.1:' + $Port + '/#canvas'
 Say ''
 Say '安装完成，工作台已启动：'
 Say ('  地址：' + $url)
-Say ('  Node：' + $nodeVersion)
 Say ('  FFmpeg：' + $ffmpeg)
 Say '若看到激活窗口，请在工作台内输入交付方给你的月卡激活码。'
 

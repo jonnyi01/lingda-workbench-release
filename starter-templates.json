@@ -1,0 +1,437 @@
+[
+  {
+    "id": "standard-speaking-30",
+    "name": "日常口播竖屏成片 · 30 秒",
+    "scene": "9:16 口播，按素材长度组装，目标总长 30 秒。",
+    "version": 1,
+    "graph": {
+      "nodes": [
+        {
+          "id": "media",
+          "type": "media",
+          "label": "本地素材",
+          "detail": "登记自己的竖屏口播视频，素材够长时取约 30 秒",
+          "params": {
+            "minVideos": 1,
+            "targetSeconds": 30
+          },
+          "x": 100,
+          "y": 100
+        },
+        {
+          "id": "script",
+          "type": "script",
+          "label": "脚本",
+          "detail": "先讲结果｜用一条可验证的依据解释｜一句话收束",
+          "params": {},
+          "x": 380,
+          "y": 100
+        },
+        {
+          "id": "subtitles",
+          "type": "subtitles",
+          "label": "字幕",
+          "detail": "按镜头核实字幕，每屏一句",
+          "params": {},
+          "x": 660,
+          "y": 100
+        },
+        {
+          "id": "voice",
+          "type": "voice",
+          "label": "配音",
+          "detail": "可在声音轨选用已登记的配音，也可保留原声",
+          "params": {},
+          "x": 940,
+          "y": 100
+        },
+        {
+          "id": "bgm",
+          "type": "bgm",
+          "label": "BGM",
+          "detail": "选用已登记的授权配乐；无配乐仍可导出",
+          "params": {},
+          "x": 100,
+          "y": 320
+        },
+        {
+          "id": "cover",
+          "type": "cover",
+          "label": "封面",
+          "detail": "选用独立封面，或从成片取帧",
+          "params": {},
+          "x": 380,
+          "y": 320
+        },
+        {
+          "id": "export",
+          "type": "export",
+          "label": "导出",
+          "detail": "成片视频、竖封、标题、可编辑工程",
+          "params": {},
+          "x": 660,
+          "y": 320
+        }
+      ],
+      "edges": [
+        {
+          "from": "media",
+          "to": "script"
+        },
+        {
+          "from": "script",
+          "to": "subtitles"
+        },
+        {
+          "from": "subtitles",
+          "to": "voice"
+        },
+        {
+          "from": "voice",
+          "to": "bgm"
+        },
+        {
+          "from": "bgm",
+          "to": "cover"
+        },
+        {
+          "from": "cover",
+          "to": "export"
+        }
+      ]
+    }
+  },
+  {
+    "id": "store-deal-montage",
+    "name": "门店团购多段混剪",
+    "scene": "至少两段实拍。门店、商品、购买条件按顺序组接。",
+    "version": 1,
+    "graph": {
+      "nodes": [
+        {
+          "id": "media",
+          "type": "media",
+          "label": "本地素材",
+          "detail": "登记至少两段授权的门店或商品实拍",
+          "params": {
+            "minVideos": 2
+          },
+          "x": 100,
+          "y": 100
+        },
+        {
+          "id": "script",
+          "type": "script",
+          "label": "脚本",
+          "detail": "先给门店或主卖点｜展示商品细节｜补充适用条件",
+          "params": {},
+          "x": 380,
+          "y": 100
+        },
+        {
+          "id": "subtitles",
+          "type": "subtitles",
+          "label": "字幕",
+          "detail": "每镜先留一个短卖点，金额和条件按实际活动核对",
+          "params": {},
+          "x": 660,
+          "y": 100
+        },
+        {
+          "id": "bgm",
+          "type": "bgm",
+          "label": "BGM",
+          "detail": "选用已登记的授权配乐；无配乐仍可导出",
+          "params": {},
+          "x": 100,
+          "y": 320
+        },
+        {
+          "id": "cover",
+          "type": "cover",
+          "label": "封面",
+          "detail": "选用独立封面，或从成片取帧",
+          "params": {},
+          "x": 380,
+          "y": 320
+        },
+        {
+          "id": "export",
+          "type": "export",
+          "label": "导出",
+          "detail": "成片视频、竖封、标题、可编辑工程",
+          "params": {},
+          "x": 660,
+          "y": 320
+        }
+      ],
+      "edges": [
+        {
+          "from": "media",
+          "to": "script"
+        },
+        {
+          "from": "script",
+          "to": "subtitles"
+        },
+        {
+          "from": "subtitles",
+          "to": "bgm"
+        },
+        {
+          "from": "bgm",
+          "to": "cover"
+        },
+        {
+          "from": "cover",
+          "to": "export"
+        }
+      ]
+    }
+  },
+  {
+    "id": "story-commentary",
+    "name": "短剧／故事解说结构",
+    "scene": "参考与自动拆解待接入。可以根据手工整理的结构和授权素材开工。",
+    "version": 1,
+    "graph": {
+      "nodes": [
+        {
+          "id": "reference",
+          "type": "reference",
+          "label": "参考",
+          "detail": "准备可引用的参考作品，人工记重点",
+          "params": {},
+          "x": 100,
+          "y": 100
+        },
+        {
+          "id": "analysis",
+          "type": "analysis",
+          "label": "拆解",
+          "detail": "人工标记因果、反转和必要镜头",
+          "params": {},
+          "x": 380,
+          "y": 100
+        },
+        {
+          "id": "script",
+          "type": "script",
+          "label": "脚本",
+          "detail": "先交代人物目标和因果｜中段给出阻碍｜在画面证据上落反转",
+          "params": {},
+          "x": 660,
+          "y": 100
+        },
+        {
+          "id": "media",
+          "type": "media",
+          "label": "本地素材",
+          "detail": "登记授权剧情或自制素材",
+          "params": {
+            "minVideos": 1
+          },
+          "x": 940,
+          "y": 100
+        },
+        {
+          "id": "voice",
+          "type": "voice",
+          "label": "配音",
+          "detail": "选择自己录制或已授权的旁白",
+          "params": {},
+          "x": 100,
+          "y": 320
+        },
+        {
+          "id": "subtitles",
+          "type": "subtitles",
+          "label": "字幕",
+          "detail": "字幕跟着旁白，保留关键的剧情因果",
+          "params": {},
+          "x": 380,
+          "y": 320
+        },
+        {
+          "id": "bgm",
+          "type": "bgm",
+          "label": "BGM",
+          "detail": "选用已登记的授权配乐；无配乐仍可导出",
+          "params": {},
+          "x": 660,
+          "y": 320
+        },
+        {
+          "id": "cover",
+          "type": "cover",
+          "label": "封面",
+          "detail": "选用独立封面，或从成片取帧",
+          "params": {},
+          "x": 940,
+          "y": 320
+        },
+        {
+          "id": "export",
+          "type": "export",
+          "label": "导出",
+          "detail": "成片视频、竖封、标题、可编辑工程",
+          "params": {},
+          "x": 1220,
+          "y": 320
+        }
+      ],
+      "edges": [
+        {
+          "from": "reference",
+          "to": "analysis"
+        },
+        {
+          "from": "analysis",
+          "to": "script"
+        },
+        {
+          "from": "script",
+          "to": "media"
+        },
+        {
+          "from": "media",
+          "to": "voice"
+        },
+        {
+          "from": "voice",
+          "to": "subtitles"
+        },
+        {
+          "from": "subtitles",
+          "to": "bgm"
+        },
+        {
+          "from": "bgm",
+          "to": "cover"
+        },
+        {
+          "from": "cover",
+          "to": "export"
+        }
+      ]
+    }
+  },
+  {
+    "id": "live-action-ai",
+    "name": "实拍＋AI 混合制作",
+    "scene": "实拍可直接开工。图片和视频生成由商业网关提供，按任务结果选用。",
+    "version": 1,
+    "graph": {
+      "nodes": [
+        {
+          "id": "media",
+          "type": "media",
+          "label": "本地素材",
+          "detail": "登记实拍素材，作为成片基础",
+          "params": {
+            "minVideos": 1
+          },
+          "x": 100,
+          "y": 100
+        },
+        {
+          "id": "genimage",
+          "type": "genimage",
+          "label": "图片生成",
+          "detail": "商业网关启用后可请求生成补画面",
+          "params": {},
+          "x": 380,
+          "y": 100
+        },
+        {
+          "id": "genvideo",
+          "type": "genvideo",
+          "label": "视频生成",
+          "detail": "商业网关启用后可请求生成补镜",
+          "params": {},
+          "x": 660,
+          "y": 100
+        },
+        {
+          "id": "script",
+          "type": "script",
+          "label": "脚本",
+          "detail": "实拍先交代人物或场景｜生成内容补缺的画面｜结尾回到实拍",
+          "params": {},
+          "x": 940,
+          "y": 100
+        },
+        {
+          "id": "subtitles",
+          "type": "subtitles",
+          "label": "字幕",
+          "detail": "围绕同一叙事核对字幕",
+          "params": {},
+          "x": 100,
+          "y": 320
+        },
+        {
+          "id": "bgm",
+          "type": "bgm",
+          "label": "BGM",
+          "detail": "选用已登记的授权配乐；无配乐仍可导出",
+          "params": {},
+          "x": 380,
+          "y": 320
+        },
+        {
+          "id": "cover",
+          "type": "cover",
+          "label": "封面",
+          "detail": "选用独立封面，或从成片取帧",
+          "params": {},
+          "x": 660,
+          "y": 320
+        },
+        {
+          "id": "export",
+          "type": "export",
+          "label": "导出",
+          "detail": "成片视频、竖封、标题、可编辑工程",
+          "params": {},
+          "x": 940,
+          "y": 320
+        }
+      ],
+      "edges": [
+        {
+          "from": "media",
+          "to": "genimage"
+        },
+        {
+          "from": "genimage",
+          "to": "genvideo"
+        },
+        {
+          "from": "genvideo",
+          "to": "script"
+        },
+        {
+          "from": "script",
+          "to": "subtitles"
+        },
+        {
+          "from": "subtitles",
+          "to": "bgm"
+        },
+        {
+          "from": "bgm",
+          "to": "cover"
+        },
+        {
+          "from": "cover",
+          "to": "export"
+        },
+        {
+          "from": "media",
+          "to": "script"
+        }
+      ]
+    }
+  }
+]
