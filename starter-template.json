@@ -1,0 +1,83 @@
+{
+  "id": "local-speaking",
+  "name": "日常口播",
+  "scene": "本地视频、字幕、配乐与交付",
+  "version": 1,
+  "graph": {
+    "nodes": [
+      {
+        "id": "media",
+        "type": "media",
+        "label": "本地素材",
+        "detail": "从授权目录登记视频",
+        "params": {
+          "minVideos": 1
+        },
+        "x": 248,
+        "y": 160
+      },
+      {
+        "id": "script",
+        "type": "script",
+        "label": "脚本",
+        "detail": "开头先给结果｜接着说明依据",
+        "x": 528,
+        "y": 160
+      },
+      {
+        "id": "subtitles",
+        "type": "subtitles",
+        "label": "字幕",
+        "detail": "按镜头写字幕",
+        "x": 808,
+        "y": 160
+      },
+      {
+        "id": "bgm",
+        "type": "bgm",
+        "label": "BGM",
+        "detail": "有授权配乐时选择配乐",
+        "x": 248,
+        "y": 358
+      },
+      {
+        "id": "cover",
+        "type": "cover",
+        "label": "封面",
+        "detail": "可选图片；否则自动取成片画面",
+        "x": 528,
+        "y": 358
+      },
+      {
+        "id": "export",
+        "type": "export",
+        "label": "导出",
+        "detail": "视频、封面、标题、工程",
+        "x": 808,
+        "y": 358
+      }
+    ],
+    "edges": [
+      {
+        "from": "media",
+        "to": "script"
+      },
+      {
+        "from": "script",
+        "to": "subtitles"
+      },
+      {
+        "from": "subtitles",
+        "to": "export"
+      },
+      {
+        "from": "bgm",
+        "to": "export"
+      },
+      {
+        "from": "cover",
+        "to": "export"
+      }
+    ]
+  }
+}

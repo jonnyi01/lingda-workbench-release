@@ -1,0 +1,8 @@
+/data/
+/bin/
+/LingdaWorkbench.exe
+/plugin/bin/
+/.lifecycle/
+/.agents/plugins/marketplace.json
+/workbench-input/
+*.log

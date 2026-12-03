@@ -1,0 +1,57 @@
+<!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>灵搭工程与任务</title>
+<style>body{margin:0;background:#11100e;color:#f1e7d7;padding:15px;font:14px/1.55 system-ui,sans-serif}h1{font-size:18px}select,button,a{background:#211b14;color:#f1e7d7;border:1px solid #544334;border-radius:6px;padding:5px 8px}a{color:#d9a45b;display:inline-block}ul{padding-left:20px}p{color:#c2ad92}</style>
+<h1>灵搭工作台</h1><p id="status" role="status">连接工程列表…</p>
+<label>当前工程 <select id="projects"></select></label> <button id="refresh">刷新</button><p id="summary"></p><ul id="tasks"></ul>
+<a id="workbench" href="__WORKBENCH_ORIGIN__" target="_blank" rel="noopener">打开完整工作台</a>
+<script>
+const base=new URL('__WORKBENCH_ORIGIN__');
+const $=id=>document.getElementById(id), pending=new Map();
+const phases={queued:'已排队',claimed:'已领取',executing:'执行中',succeeded:'参数已保存',failed:'失败',needs_reconcile:'待对账'};
+let sequence=0,connected=false,busy=false,closed=false;
+const post=value=>parent.postMessage({jsonrpc:'2.0',...value},'*');
+function rpc(method,params){return new Promise((resolve,reject)=>{
+  const id=++sequence,timer=setTimeout(()=>{pending.delete(id);reject(Error('请求超时'));},9000);
+  pending.set(id,{resolve,reject,timer});post({id,method,params});
+});}
+async function tool(name,args={}){
+  const result=await rpc('tools/call',{name,arguments:args});
+  if(result?.isError)throw Error('读取未确认');
+  return result.structuredContent||JSON.parse(result.content.find(item=>item.type==='text').text);
+}
+async function refresh(){
+  if(!connected||busy||document.hidden||closed)return;
+  busy=true;
+  try{
+    const list=(await tool('lingda_project_list')).projects;
+    const previous=$('projects').value;
+    $('projects').replaceChildren(...list.map(item=>new Option(item.name,item.project_id)));
+    if(list.some(item=>item.project_id===previous))$('projects').value=previous;
+    const project_id=$('projects').value;
+    if(!project_id){$('summary').textContent='还没有本地项目。';$('tasks').replaceChildren();$('status').textContent='已连接工作台';$('workbench').href=base.href;return;}
+    const [{project},{tasks}]=await Promise.all([tool('lingda_project_read',{project_id}),tool('lingda_task_list',{project_id})]);
+    $('summary').textContent='第 '+project.revision+' 版'+(project.shots?' · '+project.shots.length+' 个镜头':'');
+    $('tasks').replaceChildren(...tasks.slice(-4).reverse().map(item=>{
+      const row=document.createElement('li');row.textContent=(phases[item.status]||'待查询')+(item.result?' · 第 '+item.result.revision+' 版':'');return row;
+    }));
+    const link=new URL(base);
+    link.hash='canvas';if(project_id!=='main-A')link.searchParams.set('project',project_id);
+    $('workbench').href=link.href;$('status').textContent='已连接工作台';
+  }catch{$('status').textContent='暂时读不到当前工程，可刷新重试。';}
+  finally{busy=false;}
+}
+async function connect(){
+  if(parent===window){$('status').textContent='请从 Codex 工具打开面板。';return;}
+  try{await rpc('ui/initialize',{protocolVersion:'2026-01-26',appInfo:{name:'lingda-workbench-bridge',version:'0.2.2-candidate.1'},appCapabilities:{}});
+    connected=true;post({method:'ui/notifications/initialized',params:{}});await refresh();
+  }catch{$('status').textContent='Codex 面板暂未连接。';}
+}
+addEventListener('message',event=>{
+  if(event.source!==parent||event.data?.jsonrpc!=='2.0')return;const m=event.data;
+  if(m.method==='ui/resource-teardown'){closed=true;connected=false;for(const p of pending.values()){clearTimeout(p.timer);p.reject(Error('已关闭'));}pending.clear();if(m.id!==undefined)post({id:m.id,result:{}});return;}
+  if(m.method==='ping'&&m.id!==undefined){post({id:m.id,result:{}});return;}
+  const entry=pending.get(m.id);if(!entry||m.method)return;pending.delete(m.id);clearTimeout(entry.timer);m.error?entry.reject(Error('宿主请求失败')):entry.resolve(m.result);
+});
+$('projects').onchange=refresh;$('refresh').onclick=()=>connected?refresh():connect();
+$('workbench').onclick=event=>{if(connected){event.preventDefault();void rpc('ui/open-link',{url:$('workbench').href}).catch(()=>{$('status').textContent='请复制链接到本机浏览器。';});}};
+document.addEventListener('visibilitychange',refresh);addEventListener('focus',refresh);setInterval(refresh,2000);connect();
+</script></html>
