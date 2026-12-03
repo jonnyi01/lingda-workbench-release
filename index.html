@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0a08">
+  <title>灵搭 · AI 短视频工作台｜说一句人话，AI 替你剪完一整条短视频</title>
+  <meta name="description" content="灵搭工作台：专为 Codex 创作者打造的本地短视频工作台。无限画布搭好制作路线，对话发令、实时预览、局部返修，一键交付同版四件套。">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a08'/%3E%3Crect x='18' y='18' width='28' height='28' rx='3' fill='none' stroke='%23e2b36b' stroke-width='3' transform='rotate(45 32 32)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">跳到主要内容</a>
+  <div class="bg-grid" aria-hidden="true"></div>
+  <div class="bg-glow" aria-hidden="true"></div>
+
+  <header class="nav" id="nav">
+    <div class="container nav-inner">
+      <a class="brand" href="#top" aria-label="灵搭工作台首页">
+        <span class="brand-mark" aria-hidden="true"></span>
+        <span class="brand-name">灵搭 · AI 短视频工作台<em>本地运行</em></span>
+      </a>
+      <nav class="nav-links" aria-label="主导航">
+        <a href="#capabilities">核心能力</a>
+        <a href="#products">产品实景</a>
+        <a href="#install">3 步上手</a>
+        <a href="#faq">常见问题</a>
+      </nav>
+      <a class="btn btn-primary btn-sm nav-cta" href="#install">立即体验安装</a>
+      <button class="nav-toggle" type="button" aria-label="打开菜单" aria-expanded="false" aria-controls="navMenu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+    <nav class="nav-menu" id="navMenu" aria-label="移动端导航">
+      <a href="#capabilities">核心能力</a>
+      <a href="#products">产品实景</a>
+      <a href="#install">3 步上手</a>
+      <a href="#faq">常见问题</a>
+    </nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" id="top">
+      <div class="container">
+        <div class="hero-copy reveal">
+          <div class="hero-badge">
+            <span class="live" aria-hidden="true"></span>
+            <strong>v0.2.4</strong>
+            <span>·</span>
+            <span>专为 Codex 创作者打造的本地短视频工作台</span>
+          </div>
+          <h1>说一句人话，<br class="mobile-break">AI 替你剪完<span class="gold">一整条短视频</span></h1>
+          <p class="hero-sub">不用写代码、不用每天重教 AI。在无限画布搭好制作路线，Codex 对话发令，工作台实时预览、局部返修，一键交付同版四件套。</p>
+          <div class="hero-actions">
+            <a class="btn btn-primary" href="#install">一键复制安装口令</a>
+            <a class="btn btn-ghost" href="#products">查看产品实景</a>
+          </div>
+          <p class="hero-note"><span>本地运行</span> · 素材不上传 · 不依赖外部 CDN · Windows 桌面可用</p>
+        </div>
+
+        <div class="hero-visual reveal" id="products">
+          <div class="device-wrap">
+            <div class="device">
+              <div class="device-bar">
+                <span class="device-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+                <span class="device-url">127.0.0.1:5440/#canvas</span>
+                <span class="device-local">LOCAL · 5440</span>
+              </div>
+              <div class="device-screen" id="shotScreen">
+                <img class="shot is-active" data-shot="canvas" src="assets/canvas.png" width="1440" height="900" alt="灵搭工作台全屏无限画布实景" fetchpriority="high">
+                <img class="shot" data-shot="studio" src="assets/studio.png" width="1440" height="900" alt="灵搭工作台黑金创作台实景">
+                <img class="shot" data-shot="delivery" src="assets/delivery.png" width="1440" height="900" alt="灵搭工作台同版四件套交付实景">
+              </div>
+            </div>
+            <span class="float-chip chip-a"><span class="dot" aria-hidden="true"></span>实时同步 <b>~2s</b></span>
+            <span class="float-chip chip-b"><b>17</b> 个原生工具</span>
+          </div>
+
+          <div class="shot-tabs" role="tablist" aria-label="产品实景切换">
+            <button class="shot-tab" type="button" role="tab" data-shot="canvas" aria-selected="true">无限画布 DIY</button>
+            <button class="shot-tab" type="button" role="tab" data-shot="studio" aria-selected="false">创作台出片</button>
+            <button class="shot-tab" type="button" role="tab" data-shot="delivery" aria-selected="false">同版四件套</button>
+          </div>
+          <p class="shot-caption" id="shotCaption">14 个模块自由连线，制作路线一眼看清</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pain">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">不是再开一个聊天窗口</p>
+          <h2>同样是让 AI 剪片，<br>差的是<span class="gold">这一层工作台</span></h2>
+          <p>对话能生成文字，但生成不了一条能反复修改、能交付、能复用的片子。灵搭把中间那层“看得见、改得动、存得住”的工作台补上了。</p>
+        </div>
+        <div class="compare">
+          <article class="panel compare-card compare-old reveal">
+            <h3>
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 12a8 8 0 0 1-8 8H7l-4 3V12a8 8 0 0 1 8-8h2a8 8 0 0 1 8 8Z"/><path d="M8 11h8M8 15h5"/></svg></span>
+              传统 AI 对话剪视频
+            </h3>
+            <p class="sub">每一条都从零开始，改一次就重来一遍</p>
+            <ul>
+              <li><span class="mark" aria-hidden="true">×</span>反复粘贴同一段提示词，AI 每次理解都不一样</li>
+              <li><span class="mark" aria-hidden="true">×</span>看不见画面和镜头，只能等结果出来再猜</li>
+              <li><span class="mark" aria-hidden="true">×</span>改一处崩全片，上一版还找不回来</li>
+              <li><span class="mark" aria-hidden="true">×</span>关掉页面就丢，工程、素材、导出各在一处</li>
+            </ul>
+          </article>
+          <article class="panel compare-card compare-new reveal">
+            <span class="compare-badge">灵搭工作台</span>
+            <h3>
+              <span class="icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg></span>
+              灵搭工作台
+            </h3>
+            <p class="sub">一次搭好路线，之后每条只换内容</p>
+            <ul>
+              <li><span class="mark" aria-hidden="true">✓</span>画布模板一次搭好，反复复用，结构不跑偏</li>
+              <li><span class="mark" aria-hidden="true">✓</span>画面实时同步，改完立刻在预览里看见</li>
+              <li><span class="mark" aria-hidden="true">✓</span>一句话改第二镜，只动目标镜头，不重剪全片</li>
+              <li><span class="mark" aria-hidden="true">✓</span>同版四件套持久化，工程和成片版本对得上</li>
+            </ul>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="capabilities">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">核心能力</p>
+          <h2>不是演示截图，是<span class="gold">能天天用的制作台</span></h2>
+          <p>画布、模板、对话、交付四件事长在同一条链上。你负责说清楚要什么，剩下的交给工作台和 Codex。</p>
+        </div>
+        <div class="bento">
+          <article class="panel bento-card span-7 reveal">
+            <span class="bento-index">01 / CANVAS</span>
+            <h3>全屏无限画布 DIY</h3>
+            <p>把参考、脚本、素材、字幕、导出排成一条能看懂的路线。14 个模块可拆可连，模板搭一次，之后每次只换素材。</p>
+            <div class="bento-chips">
+              <span class="tag">14 个可拆模块</span>
+              <span class="tag">拖拽连线</span>
+              <span class="tag">画布即工程</span>
+            </div>
+            <div class="bento-media">
+              <img src="assets/canvas.png" width="1440" height="900" alt="全屏无限画布与模块连线实景">
+            </div>
+          </article>
+
+          <article class="panel bento-card span-5 reveal">
+            <span class="bento-index">02 / TEMPLATES</span>
+            <h3>开箱自带 4 套常用模板</h3>
+            <p>日常口播、门店团购、短剧解说、实拍 + AI 混合。结构、镜头和参数槽都准备好了，套用后直接换内容。</p>
+            <div class="bento-chips">
+              <span class="tag">日常口播</span>
+              <span class="tag">门店团购</span>
+              <span class="tag">短剧解说</span>
+              <span class="tag">实拍 + AI</span>
+            </div>
+            <div class="bento-media">
+              <img src="assets/templates.png" width="1440" height="900" alt="开箱模板库与规则实景">
+            </div>
+          </article>
+
+          <article class="panel bento-card span-5 reveal">
+            <span class="bento-index">03 / CODEX</span>
+            <h3>Codex 对话直驱</h3>
+            <p>在 Codex 里说人话，工作台约 2 秒同步到画布。17 个原生工具覆盖项目、素材、镜头、模板和四件套。</p>
+            <div class="tool-visual" aria-label="Codex 原生工具示例">
+              <div class="tool-row"><span class="tick">✓</span><b>lingda_project_create</b></div>
+              <div class="tool-row"><span class="tick">✓</span><b>lingda_media_import</b></div>
+              <div class="tool-row"><span class="tick">✓</span><b>lingda_template_apply</b></div>
+              <div class="tool-row"><span class="tick">✓</span><b>lingda_shot_patch</b></div>
+              <div class="tool-row"><span class="tick">✓</span><b>lingda_export_submit</b></div>
+              <div class="tool-row more">… 共 17 个原生工具</div>
+              <span class="sync-pill"><i aria-hidden="true"></i>已同步 rev 12 · 1.8s</span>
+            </div>
+          </article>
+
+          <article class="panel bento-card span-7 reveal">
+            <span class="bento-index">04 / DELIVERY</span>
+            <h3>同版四件套交付</h3>
+            <p>成片 MP4、独立竖封、标题文本、可编辑工程一次导出。三套主题随时换肤，交付版本和工程版本对得上。</p>
+            <div class="bento-chips">
+              <span class="tag">成片 MP4</span>
+              <span class="tag">独立竖封</span>
+              <span class="tag">标题文本</span>
+              <span class="tag">可编辑工程</span>
+            </div>
+            <div class="theme-dots" aria-label="三套主题：石墨黑金、深空青紫、清透亮色">
+              <span class="theme-dot a" title="石墨黑金"></span>
+              <span class="theme-dot b" title="深空青紫"></span>
+              <span class="theme-dot c" title="清透亮色"></span>
+            </div>
+            <div class="bento-media">
+              <img src="assets/delivery.png" width="1440" height="900" alt="同版四件套交付与发布复盘实景">
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="modules">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">完整作战版图</p>
+          <h2>01–07 模块，<span class="gold">状态如实标注</span></h2>
+          <p>能用的已经能用，没做完的明确写“点亮中”。不拿规划当交付，也不拿演示当上线。</p>
+        </div>
+        <div class="modules">
+          <article class="module reveal">
+            <div class="module-top"><span class="module-no">01</span><span class="status ready">现已可用</span></div>
+            <h4>总览</h4>
+            <p>项目、版本、待办与最近交付，一屏看清今天先做哪条。</p>
+          </article>
+          <article class="module reveal">
+            <div class="module-top"><span class="module-no">02</span><span class="status building">点亮中</span></div>
+            <h4>采集情报</h4>
+            <p>对标采集与评论线索接入中，先把参考拆解留在线下流程。</p>
+          </article>
+          <article class="module reveal">
+            <div class="module-top"><span class="module-no">03</span><span class="status ready">现已可用</span></div>
+            <h4>创作台</h4>
+            <p>同版预览、局部返修、时间线与四件套导出，核心制作在这里完成。</p>
+          </article>
+          <article class="module reveal">
+            <div class="module-top"><span class="module-no">04</span><span class="status building">点亮中</span></div>
+            <h4>发布与复盘</h4>
+            <p>同版交付已可用；平台数据复盘与发布记录仍在接入。</p>
+          </article>
+          <article class="module reveal">
+            <div class="module-top"><span class="module-no">05</span><span class="status ready">现已可用</span></div>
+            <h4>模板与规则</h4>
+            <p>4 套开箱模板 + 自定义模板，结构复用，风格和质检规则固定。</p>
+          </article>
+          <article class="module reveal">
+            <div class="module-top"><span class="module-no">06</span><span class="status ready">现已可用</span></div>
+            <h4>资产库</h4>
+            <p>素材、模板、工程统一检索，本地文件按项目归档，不散落。</p>
+          </article>
+          <article class="module reveal">
+            <div class="module-top"><span class="module-no">07</span><span class="status building">点亮中</span></div>
+            <h4>知识库</h4>
+            <p>拆解、经验与风格沉淀回流中，先把可复用结论留在模板里。</p>
+          </article>
+        </div>
+        <p class="module-note reveal"><b>持续升级中：</b>采集获客、平台复盘、云生成通道。已上线模块不依赖这些能力，本地制作与四件套交付可直接用。</p>
+      </div>
+    </section>
+
+    <section class="section" id="install">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">小白 3 步极速安装</p>
+          <h2>把仓库链接发给 Codex，<br><span class="gold">剩下它来装</span></h2>
+          <p>不用懂命令行。复制下面的一句话，发给已经装好的 Codex，它会检查环境、装依赖、注册插件并启动。</p>
+        </div>
+        <div class="steps">
+          <article class="panel step reveal">
+            <span class="step-no">01</span>
+            <h3>打开已装好的 Codex</h3>
+            <p>桌面版或 IDE 插件都可以。不用先学命令，也不用自己克隆仓库。</p>
+            <span class="hint">Windows 10/11 · Node 20+ · FFmpeg 由安装脚本检查</span>
+          </article>
+          <article class="panel step reveal">
+            <span class="step-no">02</span>
+            <h3>把安装口令发给 Codex</h3>
+            <p>复制下方口令，整段发给 Codex。它会自动检查环境、安装依赖、注册工作台插件并启动服务。</p>
+            <span class="hint">装不上会把中文原因说清楚，不甩英文报错</span>
+          </article>
+          <article class="panel step reveal">
+            <span class="step-no">03</span>
+            <h3>打开工作台套模板出片</h3>
+            <p>浏览器打开本地工作台，选一套模板、换素材，对 Codex 说“改第 2 镜”，再导出四件套。</p>
+            <span class="hint">地址：127.0.0.1:5440/#canvas</span>
+          </article>
+        </div>
+
+        <div class="panel copy-panel reveal">
+          <div class="copy-head">
+            <h3>一行安装口令 / 一行无损更新口令</h3>
+            <span>仓库：<code>github.com/jonnyi01/lingda-workbench-release</code></span>
+          </div>
+          <div class="copy-line">
+            <code><b>安装：</b>把 https://github.com/jonnyi01/lingda-workbench-release 发给 Codex，说：帮我安装并启动这个工作台。</code>
+            <button class="copy-btn" type="button" data-copy="install">复制安装口令</button>
+          </div>
+          <div class="copy-line">
+            <code><b>更新：</b>把同一个仓库链接发给 Codex，说：帮我无损更新工作台，保留 data/ 工程和素材。</code>
+            <button class="copy-btn" type="button" data-copy="update">复制更新口令</button>
+          </div>
+          <p class="copy-note"><b>更新只替换程序文件，不删除 data/ 工程与素材。</b>重要项目仍建议更新前整目录备份。</p>
+          <p id="copyStatus" class="sr-only" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="faq">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow">常见问题</p>
+          <h2>先把顾虑说清楚</h2>
+        </div>
+        <div class="faq reveal">
+          <details class="faq-item">
+            <summary>要不要懂代码？</summary>
+            <p>不用。安装由 Codex 按口令执行，日常制作就是“新建项目、套模板、换素材、改第 2 镜、导出”这几句话。遇到环境问题，安装脚本会用中文说明缺什么、怎么补。</p>
+          </details>
+          <details class="faq-item">
+            <summary>更新会丢项目吗？</summary>
+            <p>不会。更新口令明确要求保留 <b>data/ 工程与素材</b>，只替换程序文件。重要项目仍建议更新前把整个工作台目录复制一份，这是最稳的保险。</p>
+          </details>
+          <details class="faq-item">
+            <summary>需要什么电脑环境？</summary>
+            <p>当前桌面入口以 <b>Windows 10/11 64 位</b> 为主，需要 Node.js 20 及以上和 FFmpeg；安装脚本会自动检测并给出中文安装指引。制作和素材都在本机，不依赖云端。</p>
+          </details>
+          <details class="faq-item">
+            <summary>支持换主题吗？</summary>
+            <p>支持三套：<b>石墨黑金</b>、<b>深空青紫</b>、<b>清透亮色</b>。主题只改界面观感，不改工程数据、镜头参数和导出结果。</p>
+          </details>
+          <details class="faq-item">
+            <summary>怎么开通官方算力通道？</summary>
+            <p>本地画布、模板、四件套和 Codex 工具不依赖官方算力，装好就能用。云生成、托管和团队部署通道在逐步开放；需要时通过下方“开通咨询”登记，按实际能力与报价确认，不先承诺价格。</p>
+          </details>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="contact">
+      <div class="container">
+        <div class="panel contact reveal">
+          <div>
+            <p class="eyebrow">开通咨询 / 联系作者</p>
+            <h2>想先看成片，或聊聊你的制作流程？</h2>
+            <p>可以带着你的账号类型、常用模板和交付要求来。我们先用一条真实项目跑通，再决定要不要上团队版或云算力通道。</p>
+            <div class="contact-actions">
+              <a class="btn btn-primary" href="https://github.com/jonnyi01/lingda-workbench-release" target="_blank" rel="noopener noreferrer">打开项目仓库</a>
+              <a class="btn btn-ghost" href="#install">再看一遍安装</a>
+            </div>
+          </div>
+          <div class="qr-card" aria-label="联系方式占位">
+            <div class="qr-box">二维码占位</div>
+            <small>上线前替换为作者二维码</small>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <span class="footer-brand"><span class="brand-mark" aria-hidden="true"></span>灵搭 · AI 短视频工作台</span>
+      <span>本地运行 · 素材不上传 · 无外部 CDN 依赖</span>
+      <nav class="footer-links" aria-label="页脚导航">
+        <a href="#capabilities">核心能力</a>
+        <a href="#products">产品实景</a>
+        <a href="#install">安装</a>
+        <a href="#faq">FAQ</a>
+        <a href="https://github.com/jonnyi01/lingda-workbench-release" target="_blank" rel="noopener noreferrer">GitHub</a>
+      </nav>
+      <span>© 2026 灵搭工作台</span>
+    </div>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>
