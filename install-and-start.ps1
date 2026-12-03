@@ -68,9 +68,15 @@ function Get-PortOwner {
 
 function Get-VerifiedDownload {
   param([string[]]$Urls,[string]$Expected,[string]$Target)
+  $curlExe=Join-Path $env:SystemRoot 'System32\curl.exe'
   foreach ($url in $Urls) {
     try {
-      Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $Target -TimeoutSec 900
+      if (Test-Path -LiteralPath $curlExe -PathType Leaf) {
+        & $curlExe --fail --silent --show-error --location --connect-timeout 20 --max-time 900 --speed-limit 4096 --speed-time 45 --output $Target $url
+        if ($LASTEXITCODE -ne 0) { throw '下载线路超时或不可用。' }
+      } else {
+        Invoke-WebRequest -UseBasicParsing -Uri $url -OutFile $Target -TimeoutSec 180
+      }
       if ((Get-FileHash -LiteralPath $Target).Hash -ne $Expected) { throw '归档校验失败。' }
       return
     } catch { $downloadFailure=$_.Exception.Message }
