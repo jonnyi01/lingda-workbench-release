@@ -16,9 +16,9 @@ $script:Repo = $PSScriptRoot
 $script:MarketName = 'lingda-workbench-bridge-local'
 $script:PluginName = 'lingda-workbench-bridge'
 $runtimeNames = @('LingdaWorkbench.exe', 'plugin/lingda-bridge.exe')
-$runtimeFileHashes = @('152b518a9890178e79ff26974ed471d04fbf46db25b7315f8a6cd2c804af3a48', 'bad8d41fb5105a435d54134d57a9a6a2f14bf7b3f74f16b09ae47edd5132bc9b')
-$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.2.9/lingda-runtime-win64-v0.2.9.zip'
-$runtimeHash = '46aee30bd0b6321e8be14b085b0b7ea94ba4e76702f73f8849728dadc8b1a17c'
+$runtimeFileHashes = @('9cdd2e157de04b3702848ce36a96496736e0f701d545a4dcbc6045027dd3713c', '70b8f51a00144eaea367bf73d574159e2f7cc6c27041e6f833d1715a79f66510')
+$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.2.10/lingda-runtime-win64-v0.2.10.zip'
+$runtimeHash = '9c89e09fd78d2e7006f7f6e591e9487a7649ee5f3eb57da0847ff8ed1d4126ec'
 $mediaNames = @('bin/ffmpeg.exe', 'bin/ffprobe.exe')
 $mediaUrls = @(
   'https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip',
@@ -43,6 +43,19 @@ function Warn {
   param([string]$Text)
   Write-Host ('提示：' + $Text) -ForegroundColor Yellow
 }
+
+$toolManifestHash = 'ba497dfa98187770411f782d601d771ba73cd28622e85b6563e7fef99eaa6589'
+$toolDir=Join-Path $script:Repo 'tools'
+$toolManifest=Join-Path $toolDir 'SHA256SUMS.txt'
+try {
+  if((Get-FileHash -LiteralPath $toolManifest).Hash -ne $toolManifestHash){throw '工具组件清单版本不匹配。'}
+  foreach($line in [IO.File]::ReadAllLines($toolManifest)){
+    if($line -notmatch '^([0-9a-f]{64})  ([a-zA-Z0-9/_\.-]+)$'){throw '工具组件清单格式错误。'}
+    $expected=$matches[1]
+    $file=Join-Path $toolDir $matches[2]
+    if((Get-FileHash -LiteralPath $file).Hash -ne $expected){throw '工具组件文件校验失败。'}
+  }
+}catch{Fail ('工具下载入口文件不完整，请在原目录更新发行仓。'+$_.Exception.Message)}
 
 function Test-Health {
   param([int]$P)

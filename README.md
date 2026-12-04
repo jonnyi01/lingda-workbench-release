@@ -29,3 +29,26 @@
 初次激活请联网。之后断网最多可继续校验 24 小时，电脑时间需正常同步。
 
 新版同时接受 LD2 短卡和原 LD1 卡。
+
+## 可选工具下载
+
+在工作台打开「设置 → 工具下载」。可按用途选择拆解分析、中文语音转写或动效渲染，也可安装全部标准工具。首次下载可能较久，安装完成后可在这里检查状态。基础安装和日常更新沿用原来的项目目录，额外工具在客户主动选择后下载。
+
+当设置显示“已安装”时，可在安装目录下按客户指定文件执行这些本机命令。分析和转写的输出为 JSON。选择新的输出文件名。
+
+```powershell
+$packRoot = Join-Path (Get-Location) 'data/toolpacks'
+.\tools\run-tools.ps1 -Root $packRoot -Action shots -InputFile '.\参考片.mp4' -OutputFile '.\镜头.json'
+.\tools\run-tools.ps1 -Root $packRoot -Action ocr -InputFile '.\关键帧.png' -OutputFile '.\画面文字.json'
+.\tools\run-tools.ps1 -Root $packRoot -Action audio -InputFile '.\配乐.wav' -OutputFile '.\音频分析.json'
+.\tools\run-tools.ps1 -Root $packRoot -Action transcribe -InputFile '.\口播.wav' -OutputFile '.\带时间码台词.json'
+```
+
+动态包装提供价格牌示例。读取已安装组件的就绪记录，按客户需要复制并编辑示例 JSON 中的标题、价格和字幕，然后调用渲染器；以下命令演示用示例参数生成新 MP4。
+
+```powershell
+$motion = Get-Content -LiteralPath (Join-Path $packRoot 'ready/motion.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+.\tools\render-motion.ps1 -Root $packRoot -InputJson $motion.example -OutputFile '.\价格牌示例.mp4'
+```
+
+请检查命令退出码、生成文件和内容，再向客户报告。拆镜、OCR、音频分析和转写结果可以由 Codex 读取；把这些结果写回指定项目、提交正式导出是后续独立操作。

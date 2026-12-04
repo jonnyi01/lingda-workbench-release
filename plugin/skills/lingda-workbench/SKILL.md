@@ -18,3 +18,28 @@ description: 用本机灵搭工作台新建项目、采用模板、返修镜头�
 3. 「导出同版四件套」。04「发布与复盘」可拿到成片、封面、标题和工程。
 
 补充两句。右上「设置」和左侧底部主题卡片可切三色。用户以后说「帮我更新灵搭工作台」，就在原目录按安装说明更新，保留 `data/` 和项目。
+
+## 客户需要额外工具时
+
+引导客户打开「设置 → 工具下载」并查看各组件的说明和安装状态。只有在客户明确选择组件或全量安装后才开始下载。已安装的组件应先检查可用性。更新时保留原项目目录和 data/toolpacks。动效渲染的使用条件请参阅下载入口中的官方许可。
+
+当设置显示“已安装”时，可在安装目录下按客户指定文件执行这些本机命令。分析和转写的输出为 JSON。选择新的输出文件名。
+
+```powershell
+$packRoot = Join-Path (Get-Location) 'data/toolpacks'
+.\tools\run-tools.ps1 -Root $packRoot -Action shots -InputFile '.\参考片.mp4' -OutputFile '.\镜头.json'
+.\tools\run-tools.ps1 -Root $packRoot -Action ocr -InputFile '.\关键帧.png' -OutputFile '.\画面文字.json'
+.\tools\run-tools.ps1 -Root $packRoot -Action audio -InputFile '.\配乐.wav' -OutputFile '.\音频分析.json'
+.\tools\run-tools.ps1 -Root $packRoot -Action transcribe -InputFile '.\口播.wav' -OutputFile '.\带时间码台词.json'
+```
+
+动态包装提供价格牌示例。读取已安装组件的就绪记录，按客户需要复制并编辑示例 JSON 中的标题、价格和字幕，然后调用渲染器；以下命令演示用示例参数生成新 MP4。
+
+```powershell
+$motion = Get-Content -LiteralPath (Join-Path $packRoot 'ready/motion.json') -Raw -Encoding UTF8 | ConvertFrom-Json
+.\tools\render-motion.ps1 -Root $packRoot -InputJson $motion.example -OutputFile '.\价格牌示例.mp4'
+```
+
+请检查命令退出码、生成文件和内容，再向客户报告。拆镜、OCR、音频分析和转写结果可以由 Codex 读取；把这些结果写回指定项目、提交正式导出是后续独立操作。
+
+收到“拆参考片”“转写”或“做代码动效”时，先读取本机工作台实际地址下 GET /api/tool-downloads。检查对应的 analysis、speech 或 motion 是否就绪。未就绪时指向设置页对应包并说明页面显示的下载量。客户已要求安装时，可在同一受信本机页面通过安装按钮提交并轮询；状态显示成功后再调用对应命令。

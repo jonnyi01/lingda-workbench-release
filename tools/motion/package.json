@@ -1,0 +1,12 @@
+{
+    "private":  true,
+    "name":  "lingda-motion",
+    "version":  "1.0.0",
+    "dependencies":  {
+                         "@remotion/renderer":  "4.0.548",
+                         "@remotion/bundler":  "4.0.548",
+                         "remotion":  "4.0.548",
+                         "react":  "19.2.3",
+                         "react-dom":  "19.2.3"
+                     }
+}

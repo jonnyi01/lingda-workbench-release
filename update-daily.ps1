@@ -8,7 +8,11 @@ $script:PublicRepo='https://github.com/jonnyi01/lingda-workbench-release'
 function Test-LingdaRunning {
   $running=Get-CimInstance Win32_Process -Filter "Name='LingdaWorkbench.exe' OR Name='lingda-bridge.exe'"
   $owned=@((Join-Path $script:Root 'LingdaWorkbench.exe'),(Join-Path $script:Root 'plugin\lingda-bridge.exe'))
-  return [bool](@($running | Where-Object { -not $_.ExecutablePath -or $_.ExecutablePath -in $owned }).Count)
+  if(@($running | Where-Object { -not $_.ExecutablePath -or $_.ExecutablePath -in $owned }).Count){return $true}
+  # Optional pack installs can continue after the workbench window closes.
+  $jobScript=Join-Path $script:Root 'tools\install-job.ps1'
+  $workers=Get-CimInstance Win32_Process -Filter "Name='powershell.exe'"
+  return [bool](@($workers | Where-Object { $_.CommandLine -and $_.CommandLine.IndexOf($jobScript,[StringComparison]::OrdinalIgnoreCase) -ge 0 }).Count)
 }
 function Get-LingdaReleaseTag {
   $release=Invoke-RestMethod -Uri 'https://api.github.com/repos/jonnyi01/lingda-workbench-release/releases/latest' -TimeoutSec 20
