@@ -1,0 +1,249 @@
+<!doctype html>
+<html lang="zh-CN">
+<head><meta name="robots" content="noindex,nofollow">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark">
+  <meta name="theme-color" content="#0b0a08">
+  <title>灵搭工作台 · 完整交互预览</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a08'/%3E%3Crect x='18' y='18' width='28' height='28' rx='3' fill='none' stroke='%23e2b36b' stroke-width='3' transform='rotate(45 32 32)'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="app">
+    <aside class="rail">
+      <div class="rail-brand" aria-label="灵搭工作台"><span class="rail-mark"></span><span class="rail-brand-text">灵搭</span></div>
+      <nav class="rail-nav" aria-label="工作台导航">
+        <button class="rail-item" data-index="1"><span class="ri-no">01</span><span class="ri-icon">▦</span><span class="ri-label">总览</span></button>
+        <button class="rail-item" data-index="2"><span class="ri-no">02</span><span class="ri-icon">◎</span><span class="ri-label">采集情报</span></button>
+        <button class="rail-item active" data-index="3"><span class="ri-no">03</span><span class="ri-icon">✂</span><span class="ri-label">创作台</span></button>
+        <button class="rail-item" data-index="4"><span class="ri-no">04</span><span class="ri-icon">⇪</span><span class="ri-label">发布</span></button>
+        <button class="rail-item" data-index="5"><span class="ri-no">05</span><span class="ri-icon">◈</span><span class="ri-label">模板</span></button>
+        <button class="rail-item" data-index="6"><span class="ri-no">06</span><span class="ri-icon">▣</span><span class="ri-label">资产</span></button>
+        <button class="rail-item" data-index="7"><span class="ri-no">07</span><span class="ri-icon">◇</span><span class="ri-label">知识</span></button>
+      </nav>
+      <div class="rail-foot"><span class="rail-status"></span><span class="rail-version">v0.3</span></div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div class="project">
+          <span class="kicker">本机交互预览 · 独立项目</span>
+          <h1 id="projectTitle">门店团购 · 99元双人炭火烤肉套餐</h1>
+        </div>
+        <div class="top-actions">
+          <button class="follow on" id="followBtn" type="button" aria-pressed="true"><span class="follow-dot" aria-hidden="true"></span><span>跟随镜头</span><b id="followState">开</b></button>
+          <div class="view-switch" role="tablist" aria-label="视图切换">
+            <button class="active" type="button" role="tab" aria-selected="true" data-view="studio">可视化剪辑台</button>
+            <button type="button" role="tab" aria-selected="false" data-view="canvas">灵动画布</button>
+          </div>
+          <button class="settings-btn" id="settingsBtn" type="button" aria-label="打开设置">⚙<span>设置</span></button>
+          <button class="demo-btn" id="demoBtn" type="button"><span class="demo-icon">▶</span><span class="demo-label">播放操作演练</span></button>
+          <button class="mini-btn" id="saveProject" type="button">保存</button>
+          <button class="reset-btn" id="resetBtn" type="button" title="重置演示" aria-label="重置演示">↺</button>
+        </div>
+      </header>
+
+      <section class="pipeline" id="pipeline" aria-label="活流水线进度"><div class="pipe-track" id="pipeTrack"></div></section>
+
+      <div class="ai-bar" id="aiBar">
+        <div class="ai-wave" aria-hidden="true"><i></i><i></i><i></i></div>
+        <span class="ai-text" id="aiText">示例项目已就绪</span>
+        <span class="ai-pct mono" id="aiPct"></span>
+        <div class="ai-progress"><i id="aiProgress"></i></div>
+      </div>
+
+      <main class="views">
+        <section class="view active" id="viewStudio" aria-label="可视化剪辑台">
+          <div class="studio-main" id="studioMain">
+            <svg class="atom-links" id="atomLinks" aria-hidden="true"></svg>
+            <aside class="shot-list panel" id="shotList">
+              <div class="sl-head"><span>分镜 <b id="shotCount">06</b></span><button id="shotToggle" type="button" aria-label="折叠分镜列表">‹</button></div>
+              <div class="sl-items" id="shotItems"></div>
+            <div class="sl-foot" id="shotFooter"></div>
+            </aside>
+
+            <section class="stage-panel panel" id="stagePanel">
+              <div class="stage-head">
+                <div class="sh-left">
+                  <span class="ph-kicker">PREVIEW</span>
+                  <strong id="previewShotName">第 3 镜 · 烤肉爆汁</strong>
+                  <span class="edit-flag" id="editFlag"><i></i>当前镜头</span>
+                </div>
+                <div class="sh-right">
+                  <button class="icon-btn" id="leftToggle" type="button" title="分镜列表" aria-label="切换分镜列表">☰</button>
+                  <div class="mini-switch" id="ratioSwitch" aria-label="画幅">
+                    <button class="active" type="button" data-ratio="portrait">9:16</button>
+                    <button type="button" data-ratio="landscape">16:9</button>
+                  </div>
+                  <div class="mini-switch" id="modeSwitch" aria-label="画面模式">
+                    <button class="active" type="button" data-mode="final">成片</button>
+                    <button type="button" data-mode="source">源片</button>
+                  </div>
+                  <button class="icon-btn" id="rightToggle" type="button" title="原子合成" aria-label="切换原子合成面板">⌁</button>
+                </div>
+              </div>
+              <div class="stage" id="stage">
+                <div class="stage-glow" id="stageGlow"></div>
+                <div class="frame portrait" id="frame">
+                  <canvas id="sceneCanvas"></canvas>
+                  <video id="sourceVideo" class="source-media" playsinline muted preload="auto" hidden></video>
+                  <img id="sourceImage" class="source-media" alt="" hidden>
+                  <div class="frame-vignette"></div>
+                  <div class="caption style-deal" id="caption">炭火现烤 · 爆汁看得见</div>
+                  <div class="scanline" id="scanline"></div>
+                  <div class="frame-meta"><span id="frameShot">SHOT 03</span><span id="frameTime">00:07.7</span></div>
+                  <div class="frame-badge" id="frameBadge">9:16 · 1080P</div>
+                </div>
+              </div>
+              <div class="transport">
+                <button class="transport-btn" id="playBtn" type="button" aria-label="播放">▶</button>
+                <span class="timecode mono" id="timecode">00:00.0 / 00:28.5</span>
+                <div class="scrub" id="scrub" role="slider" aria-label="播放进度" tabindex="0"><div class="scrub-fill" id="scrubFill"></div><div class="scrub-knob" id="scrubKnob"></div></div>
+                <span class="speed-tag mono" id="speedTag">1.0×</span>
+              </div>
+            </section>
+
+            <aside class="right-panel panel" id="rightPanel">
+              <div class="rp-head">
+                <div class="rp-tabs" role="tablist">
+                  <button class="active" type="button" data-rp="atoms" role="tab" aria-selected="true">原子合成</button>
+                  <button type="button" data-rp="code" role="tab" aria-selected="false">&lt;/&gt; 代码舞台</button>
+                </div>
+                <button class="icon-btn" id="rpCollapse" type="button" title="收起" aria-label="收起原子面板">›</button>
+              </div>
+              <div class="rp-body" id="atomView"></div>
+              <div class="rp-body code-body" id="codeView" hidden><pre class="code-block" id="codeBlock"></pre><div class="code-note">改字幕 / 时长，代码里的数值同步跳变。</div></div>
+            </aside>
+          </div>
+
+          <div class="timeline panel timeline-v2">
+            <div class="timeline-head">
+              <div><span class="ph-kicker">TIMELINE</span><strong id="tlTitle">6 镜 · 28.5s</strong></div>
+              <span class="tl-hint">拖播放头 / 点镜头块 / 频谱随播放律动</span>
+            </div>
+            <div class="timeline-body">
+              <div class="track-labels"><span>画面</span><span>频谱</span><span>字幕</span></div>
+              <div class="track-area" id="trackArea">
+                <div class="ruler" id="ruler"></div>
+                <div class="playhead" id="playhead"><i></i></div>
+                <div class="track video-track" id="videoTrack"></div>
+                <div class="track audio-track"><canvas id="waveCanvas"></canvas></div>
+                <div class="track sub-track" id="subTrack"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="editor panel editor-v2">
+            <div class="ec-shot"><span class="ph-kicker">当前镜头</span><b id="editTitle">第 3 镜 · 烤肉爆汁</b><small class="mono" id="editRange">00:07.7 – 00:13.5</small></div>
+            <label class="ec-field cap-field"><span>字幕</span><input id="captionInput" type="text" maxlength="40" value="炭火现烤 · 爆汁看得见" autocomplete="off"></label>
+            <label class="ec-field dur-field"><span>时长 <output id="durOut">5.8s</output></span><input id="durRange" type="range" min="2" max="8" step="0.1" value="5.8"></label>
+            <div class="style-pills" id="stylePills">
+              <button class="active" type="button" data-style="deal">爆品大字</button>
+              <button type="button" data-style="minimal">黑金极简</button>
+              <button type="button" data-style="cinema">电影字幕</button>
+            </div>
+            <button class="mini-btn" id="advancedBtn" type="button">高级</button>
+            <button class="lock-btn" id="lockBtn" type="button">锁定此镜</button>
+            <button class="conflict-btn" id="conflictBtn" type="button">模拟冲突</button>
+            <span class="rev mono" id="revTag">v9</span>
+            <div class="advanced-pop" id="advancedPop" hidden>
+              <label>亮度 <input id="advBrightness" type="range" min="70" max="130" value="100"><output id="brightnessOut">100%</output></label>
+              <label>音量 <input id="advVolume" type="range" min="0" max="200" value="100"><output id="volumeOut">100%</output></label>
+              <label>倍速 <input id="advSpeed" type="range" min="50" max="200" step="5" value="100"><output id="speedOut">1.0×</output></label>
+            </div>
+          </div>
+        </section>
+
+        <section class="view" id="viewCanvas" aria-label="灵动画布">
+          <div class="canvas-layout" id="canvasLayout">
+            <div class="flow panel">
+              <div class="flow-head">
+                <div><h2 id="flowHeading">灵动画布</h2><span id="canvasTemplateName" class="flow-hint"></span></div>
+                <div class="flow-head-actions"><button class="mini-btn" id="newFromTemplate" type="button">从模板新建项目</button><button class="mini-btn" id="saveAsTemplate" type="button">另存为新模板</button><button class="mini-btn" id="duplicateTemplate" type="button" hidden>另存为新模板</button><button class="mini-btn" id="canvasToStudio" type="button">回剪辑台</button></div>
+              </div>
+              <div class="module-tray" id="moduleTray" aria-label="可拆模块"></div>
+              <div class="flow-stage" id="flowStage">
+                <svg class="canvas-links" id="canvasLinks" aria-hidden="true"></svg>
+                <div class="graph-world" id="graphWorld"></div>
+                <div class="graph-empty" id="graphEmpty">从上方选一个组件，开始搭建流程。</div>
+                <span id="canvasActivity" class="graph-message" role="status"></span>
+                <div id="canvasLog" hidden></div>
+              </div>
+              <div class="graph-controls"><span id="graphHint">拖空白平移 · 拖卡片移动 · 滚轮缩放 · 点输出再点输入</span><div><button id="graphUndo" class="mini-btn" type="button">撤销</button><button id="graphRedo" class="mini-btn" type="button">重做</button><button id="graphMinus" class="mini-btn" type="button" aria-label="缩小">−</button><output id="graphScale">100%</output><button id="graphPlus" class="mini-btn" type="button" aria-label="放大">＋</button><button id="graphFit" class="mini-btn" type="button">适应内容</button></div></div>
+            </div>
+            <aside class="node-panel panel" id="nodePanel">
+              <div class="np-head"><span id="nodePanelTitle">节点配置</span><button class="icon-btn" id="nodePanelClose" type="button" aria-label="关闭配置">×</button></div>
+              <div class="np-body" id="nodePanelBody"></div>
+            </aside>
+          </div>
+        </section>
+        <section class="view review-view" id="viewWorkflow" aria-label="工作台功能页"></section>
+      </main>
+    </div>
+  </div>
+
+  <div class="drawer-backdrop" id="drawerBackdrop" hidden></div>
+  <aside class="settings-drawer" id="settingsDrawer" aria-label="设置">
+    <div class="sd-head"><div><span class="ph-kicker">SETTINGS</span><h2>设置</h2></div><button class="icon-btn" id="settingsClose" type="button" aria-label="关闭设置">×</button></div>
+    <div class="sd-body">
+      <section class="sd-section">
+        <h3>月卡授权</h3>
+        <div class="license-card"><div><b>本机交互预览</b><small>此预览无需月卡</small></div></div>
+      </section>
+      <section class="sd-section">
+        <h3>生成服务</h3>
+        <form id="apiSettings">
+          <label class="sd-field">服务地址<input name="endpoint" type="url" placeholder="https://…" autocomplete="off"></label>
+          <label class="sd-field">API 密钥<input name="credential" type="password" placeholder="仅当前页面保留" autocomplete="new-password"></label>
+          <button class="mini-btn" type="submit">检查配置格式</button>
+          <div class="key-status" id="apiResult" role="status">本机预览不发送 API 请求。</div>
+        </form>
+      </section>
+      <section class="sd-section">
+        <h3>主题</h3>
+        <div class="theme-row">
+          <button class="theme-card active" type="button" data-theme="graphite"><span class="tc-swatch a"></span>石墨黑金</button>
+          <button class="theme-card" type="button" data-theme="cyan"><span class="tc-swatch b"></span>深空青紫</button>
+          <button class="theme-card" type="button" data-theme="light"><span class="tc-swatch c"></span>清透亮色</button>
+        </div>
+      </section>
+      <section class="sd-section">
+        <h3>插件连接</h3>
+        <div class="plugin-card"><div><b>独立交互模式</b><small>使用页面操作完成流程。顶部可单独播放动作演练。</small></div></div>
+      </section>
+    </div>
+  </aside>
+
+  <dialog class="template-dialog" id="templateDialog">
+    <div class="ad-head"><span class="ph-kicker">TEMPLATE · 05</span><h2>从 05 模板新建项目</h2><button class="icon-btn" id="templateDialogClose" type="button" aria-label="关闭">×</button></div>
+    <div class="template-grid" id="templateOptions"></div>
+    <p class="template-note">模板只保存结构、模块与参数槽，不保存素材文件；新建项目后再到「灵动画布」绑定具体素材 / 配音 / 字幕预设。</p>
+  </dialog>
+
+  <dialog class="atom-dialog" id="atomDialog">
+    <div class="ad-head"><span class="ph-kicker" id="atomDialogKicker">ATOM</span><h2 id="atomDialogTitle">替换原子</h2><button class="icon-btn" id="atomDialogClose" type="button" aria-label="关闭">×</button></div>
+    <div class="ad-options" id="atomDialogOptions"></div>
+  </dialog>
+
+  <dialog class="atom-dialog" id="saveTemplateDialog">
+    <form id="saveTemplateForm">
+      <div class="ad-head"><h2>另存为模板</h2><button class="icon-btn" id="saveTemplateClose" type="button" aria-label="关闭">×</button></div>
+      <div class="ad-options"><label>模板名称<input class="np-text" name="name" required maxlength="32" autocomplete="off"></label><p class="template-note">保存组件、连线、布局和分镜结构。项目素材与字幕内容留在项目内。</p><button type="submit" class="primary">保存到模板库</button></div>
+    </form>
+  </dialog>
+
+  <dialog class="conflict-dialog" id="conflictDialog">
+    <div class="dialog-head"><h2>编辑冲突演练</h2></div>
+    <p>体验同一镜头出现另一版字幕时的取舍。可保留自己的文字，或载入演练字幕。</p>
+    <div class="dialog-actions"><button class="btn-gold" id="loadNewBtn" type="button">载入演练字幕</button><button class="btn-ghost" id="keepMineBtn" type="button">保留我的编辑</button></div>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <div class="celebrate" id="celebrate" aria-hidden="true"></div>
+  <template id="original-overview"><section class="view" data-view="overview"><div class="view-head"><div><div class="eyebrow">项目总览</div><h1>总览</h1><p>查看、切换和继续本地项目。</p></div><div class="head-actions"><button id="newProject" class="primary">新建项目</button></div></div><div class="overview-grid"><article class="panel"><h3>本地项目</h3><div id="projectList" class="wb-list" data-live></div></article><article class="panel"><h3>工作断点</h3><div id="projectResume" class="wb-list" data-live></div></article></div><article class="panel wb-block" data-demo><span class="badge demo" data-demo-badge>待接入 · 示例</span><h3>账号运营 · 待接入</h3><p>账号数据、今日建议与需求回流等待授权数据源。</p><button disabled>继续今天运营</button></article></section></template>
+<template id="original-collect"><section class="view" data-view="collect"><div class="view-head"><div><div class="eyebrow">采集情报</div><h1>找参考，也找客户</h1><p>内容机会与客户机会来自可核来源。</p></div><div class="head-actions"></div></div><article class="panel" data-demo><span class="badge demo" data-demo-badge>待接入 · 示例</span><h3>采集与评论获客</h3><div class="collect-bar"><input disabled placeholder="搜账号、作品、评论"><select disabled><option>全部来源</option></select><button disabled>搜索</button></div><div class="collect-tabs"><button data-collect-tab="content" class="active">内容机会</button><button data-collect-tab="leads">客户机会</button></div><div id="collectPane"><p>待接入授权来源。开通后可带着原片出处和时码进入创作。</p><button disabled>拆解这条</button> <button disabled>带到创作</button></div></article></section></template>
+  <script src="workflow.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
