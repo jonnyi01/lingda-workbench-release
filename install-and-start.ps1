@@ -6,6 +6,7 @@ param(
   [Alias('Update')][switch]$UpdateRuntime,
   [switch]$PrepareOnly,
   [switch]$NoBrowser,
+  [switch]$OpenExternalBrowser,
   [switch]$SkipPluginRegistration
 )
 
@@ -15,9 +16,9 @@ $script:Repo = $PSScriptRoot
 $script:MarketName = 'lingda-workbench-bridge-local'
 $script:PluginName = 'lingda-workbench-bridge'
 $runtimeNames = @('LingdaWorkbench.exe', 'plugin/lingda-bridge.exe')
-$runtimeFileHashes = @('16dd12f0bd513a0be70e69607b2899379646555317cce61d586b31161a53143f', 'c4e0822f604fea71440d1b6423998ca8da339d36c8624402716edf8ce24c81a7')
-$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.2.7/lingda-runtime-win64-v0.2.7.zip'
-$runtimeHash = '2d4520da11b79fff8c813e06e551121d1071b505eb46d82c85e34171991e3521'
+$runtimeFileHashes = @('afd3c9914fca38cd672bcc92920493af393e7ea71e6d9f6b02b980d2b12bcb3c', '8b193cc2bd4901679255348e12d48153967161de72d4eb34b7a9c5f214f967c4')
+$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.2.8/lingda-runtime-win64-v0.2.8.zip'
+$runtimeHash = 'fbf05defd3bb6bd475819bae49ed1f7434e1fd55cee58027adbaa085d08db9c5'
 $mediaNames = @('bin/ffmpeg.exe', 'bin/ffprobe.exe')
 $mediaUrls = @(
   'https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip',
@@ -352,11 +353,11 @@ if ($pluginReady -and -not $SkipPluginRegistration) {
 
 if ($alreadyRunning) {
   Enable-DailyUpdates
-  $runningUrl = 'http://127.0.0.1:' + $Port + '/#canvas'
+  $runningUrl = 'http://127.0.0.1:' + $Port + '/'
   Say ''
   Say '工作台已经在运行，无需重复启动：'
   Say ('  地址：' + $runningUrl)
-  if (-not $NoBrowser) { Start-Process $runningUrl | Out-Null }
+  if ($OpenExternalBrowser -and -not $NoBrowser) { Start-Process $runningUrl | Out-Null }
   exit 0
 }
 
@@ -399,17 +400,21 @@ try {
   $bridge = Invoke-WebRequest -UseBasicParsing -Uri ('http://127.0.0.1:' + $Port + '/api/codex/projects') -TimeoutSec 5
   if ([int]$bridge.StatusCode -eq 200) { Say 'Codex 桥接接口正常' }
 } catch {
-  Warn 'Codex 桥接接口未通过，网页可用但 Codex 驱动可能受限。'
+  if ($_.Exception.Response -and [int]$_.Exception.Response.StatusCode -eq 403) {
+    Say '工作台已就绪。请在内置网页完成授权后，再使用 Codex 制作工具。'
+  } else {
+    Warn 'Codex 桥接接口未通过，网页可用但 Codex 驱动可能受限。'
+  }
 }
 
-$url = 'http://127.0.0.1:' + $Port + '/#canvas'
+$url = 'http://127.0.0.1:' + $Port + '/'
 Say ''
 Say '安装完成，工作台已启动：'
 Say ('  地址：' + $url)
 Say ('  FFmpeg：' + $ffmpeg)
 Say '若看到激活窗口，请在工作台内输入交付方给你的月卡激活码。'
 
-if (-not $NoBrowser) {
+if ($OpenExternalBrowser -and -not $NoBrowser) {
   Start-Process $url | Out-Null
 }
 exit 0
