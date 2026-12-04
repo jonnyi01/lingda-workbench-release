@@ -16,9 +16,9 @@ $script:Repo = $PSScriptRoot
 $script:MarketName = 'lingda-workbench-bridge-local'
 $script:PluginName = 'lingda-workbench-bridge'
 $runtimeNames = @('LingdaWorkbench.exe', 'plugin/lingda-bridge.exe')
-$runtimeFileHashes = @('9cdd2e157de04b3702848ce36a96496736e0f701d545a4dcbc6045027dd3713c', '70b8f51a00144eaea367bf73d574159e2f7cc6c27041e6f833d1715a79f66510')
-$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.2.10/lingda-runtime-win64-v0.2.10.zip'
-$runtimeHash = '9c89e09fd78d2e7006f7f6e591e9487a7649ee5f3eb57da0847ff8ed1d4126ec'
+$runtimeFileHashes = @('df636113c171295e7c26ef90f19558560314eb948666784b80b024232b10c0a3', '17cbdfc84ae5fe5ea0d2876e46755cca8147acf9bed404e89aa2b9155b9de540')
+$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.3.0/lingda-runtime-win64-v0.3.0.zip'
+$runtimeHash = '6f9e1df05ff30444b22894b2fce1bfde12ee9d13d76d8977a01046ff685af363'
 $mediaNames = @('bin/ffmpeg.exe', 'bin/ffprobe.exe')
 $mediaUrls = @(
   'https://www.gyan.dev/ffmpeg/builds/packages/ffmpeg-9.0.2-essentials_build.zip',
@@ -207,6 +207,18 @@ if($PrepareOnly){
       $replace=-not (Test-Path -LiteralPath $installed -PathType Leaf) -or (Get-FileHash -LiteralPath $installed).Hash -ne $runtimeFileHashes[$index]
     }
     if($replace){Install-Runtime -BeforeReplace {Assert-WorkbenchIdle} -NeedRuntime $true -NeedMedia $false}
+    $marketFile=Join-Path $script:Repo '.agents/plugins/marketplace.json'
+    $cli=Get-Command codex -ErrorAction SilentlyContinue
+    if($cli -and !$SkipPluginRegistration -and (Test-Path -LiteralPath $marketFile)){
+      $pluginId='lingda-workbench-bridge@lingda-workbench-bridge-local'
+      $pluginPath=[IO.Path]::GetFullPath((Join-Path $script:Repo 'plugin'))
+      $installed=(& $cli.Source plugin list --json 2>$null | Out-String | ConvertFrom-Json).installed
+      $owned=$installed | Where-Object {$_.pluginId -eq $pluginId -and $_.enabled -and $_.source.path -eq $pluginPath}
+      if($owned){
+        & $cli.Source plugin add $pluginId --json 2>$null | Out-Null
+        if($LASTEXITCODE -ne 0){throw '当前工作台的 Codex 插件更新失败，请重新启动安装脚本。'}
+      }
+    }
     exit 0
   }catch{Fail $_.Exception.Message}
 }
