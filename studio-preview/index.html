@@ -7,7 +7,7 @@
   <meta name="theme-color" content="#0b0a08">
   <title>灵搭工作台 · 完整交互预览</title>
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230b0a08'/%3E%3Crect x='18' y='18' width='28' height='28' rx='3' fill='none' stroke='%23e2b36b' stroke-width='3' transform='rotate(45 32 32)'/%3E%3C/svg%3E">
-  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="styles.css?v=flow3">
 </head>
 <body>
   <div class="app">
@@ -28,7 +28,7 @@
     <div class="workspace">
       <header class="topbar">
         <div class="project">
-          <span class="kicker">本机交互预览 · 独立项目</span>
+          <span class="kicker">交互预览 · Codex 未连接</span>
           <h1 id="projectTitle">门店团购 · 99元双人炭火烤肉套餐</h1>
         </div>
         <div class="top-actions">
@@ -210,7 +210,7 @@
       </section>
       <section class="sd-section">
         <h3>插件连接</h3>
-        <div class="plugin-card"><div><b>独立交互模式</b><small>使用页面操作完成流程。顶部可单独播放动作演练。</small></div></div>
+        <div class="plugin-card"><div><b>独立交互模式</b><small>本页在浏览器内运行。顶部演练使用示例动作。</small></div></div>
       </section>
     </div>
   </aside>
@@ -243,7 +243,7 @@
   <div class="celebrate" id="celebrate" aria-hidden="true"></div>
   <template id="original-overview"><section class="view" data-view="overview"><div class="view-head"><div><div class="eyebrow">项目总览</div><h1>总览</h1><p>查看、切换和继续本地项目。</p></div><div class="head-actions"><button id="newProject" class="primary">新建项目</button></div></div><div class="overview-grid"><article class="panel"><h3>本地项目</h3><div id="projectList" class="wb-list" data-live></div></article><article class="panel"><h3>工作断点</h3><div id="projectResume" class="wb-list" data-live></div></article></div><article class="panel wb-block" data-demo><span class="badge demo" data-demo-badge>待接入 · 示例</span><h3>账号运营 · 待接入</h3><p>账号数据、今日建议与需求回流等待授权数据源。</p><button disabled>继续今天运营</button></article></section></template>
 <template id="original-collect"><section class="view" data-view="collect"><div class="view-head"><div><div class="eyebrow">采集情报</div><h1>找参考，也找客户</h1><p>内容机会与客户机会来自可核来源。</p></div><div class="head-actions"></div></div><article class="panel" data-demo><span class="badge demo" data-demo-badge>待接入 · 示例</span><h3>采集与评论获客</h3><div class="collect-bar"><input disabled placeholder="搜账号、作品、评论"><select disabled><option>全部来源</option></select><button disabled>搜索</button></div><div class="collect-tabs"><button data-collect-tab="content" class="active">内容机会</button><button data-collect-tab="leads">客户机会</button></div><div id="collectPane"><p>待接入授权来源。开通后可带着原片出处和时码进入创作。</p><button disabled>拆解这条</button> <button disabled>带到创作</button></div></article></section></template>
-  <script src="workflow.js"></script>
-  <script src="app.js"></script>
+  <script src="workflow.js?v=flow3"></script>
+  <script src="app.js?v=flow3"></script>
 </body>
 </html>
