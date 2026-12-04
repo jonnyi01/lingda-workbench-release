@@ -1,6 +1,6 @@
 {
   "name": "lingda-workbench-bridge",
-  "version": "0.2.6",
+  "version": "0.2.7",
   "description": "本机通用项目、模板、镜头和同版四件套，兼容固定 A。",
   "skills": "./skills/",
   "mcpServers": "./mcp.json",
