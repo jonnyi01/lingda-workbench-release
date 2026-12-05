@@ -17,7 +17,7 @@ $script:MarketName = 'lingda-workbench-bridge-local'
 $script:PluginName = 'lingda-workbench-bridge'
 $runtimeNames = @('LingdaWorkbench.exe', 'plugin/lingda-bridge.exe')
 $runtimeFileHashes = @('df636113c171295e7c26ef90f19558560314eb948666784b80b024232b10c0a3', 'd32b32bb9cb02d9e058201b98ea0afc281ec8a1250936d605cb0a255fd9f9a7c')
-$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.3.0/lingda-runtime-win64-v0.3.0.zip'
+$runtimeUrl = 'https://github.com/jonnyi01/lingda-workbench-release/releases/download/v0.3.1/lingda-runtime-win64-v0.3.1.zip'
 $runtimeHash = '33d6a246a0ff78c871641904144b8d184bfa2b952622cd0f332b39181a2ff33a'
 $mediaNames = @('bin/ffmpeg.exe', 'bin/ffprobe.exe')
 $mediaUrls = @(
@@ -42,6 +42,55 @@ function Fail {
 function Warn {
   param([string]$Text)
   Write-Host ('提示：' + $Text) -ForegroundColor Yellow
+}
+
+function Set-TomlEntry {
+  param($Lines,[string]$Header,[string]$Key,[string]$KeyLine,[string[]]$DefaultBody)
+  $start = -1
+  for($i = 0; $i -lt $Lines.Count; $i++){
+    if($Lines[$i].Trim() -eq $Header){ $start = $i; break }
+  }
+  if($start -lt 0){
+    if($Lines.Count -gt 0 -and $Lines[$Lines.Count-1].Trim() -ne ''){ $Lines.Add('') }
+    $Lines.Add($Header)
+    foreach($entry in $DefaultBody){ $Lines.Add($entry) }
+    return
+  }
+  $end = $Lines.Count
+  for($i = $start + 1; $i -lt $Lines.Count; $i++){
+    if($Lines[$i].TrimStart().StartsWith('[')){ $end = $i; break }
+  }
+  $keyPattern = '^\s*' + [regex]::Escape($Key) + '\s*='
+  for($i = $start + 1; $i -lt $end; $i++){
+    if($Lines[$i] -match $keyPattern){ $Lines[$i] = $KeyLine; return }
+  }
+  $Lines.Insert($start + 1, $KeyLine)
+}
+
+function Sync-CodexConfig {
+  param([string]$MarketRoot)
+  $codexHome = $env:CODEX_HOME
+  if (-not $codexHome) { $codexHome = Join-Path $env:USERPROFILE '.codex' }
+  if (-not (Test-Path -LiteralPath $codexHome)) { New-Item -ItemType Directory -Path $codexHome -Force | Out-Null }
+  $configPath = Join-Path $codexHome 'config.toml'
+  $raw = ''
+  if (Test-Path -LiteralPath $configPath) { $raw = [IO.File]::ReadAllText($configPath, [Text.Encoding]::UTF8) }
+  $lines = [Collections.Generic.List[string]]::new()
+  if ($raw.Length -gt 0) { foreach($line in ($raw -split "\r?\n")) { $lines.Add($line) } }
+
+  $sourceLine = "source = '" + $MarketRoot.Replace("'", "''") + "'"
+  Set-TomlEntry -Lines $lines -Header ('[marketplaces.' + $script:MarketName + ']') -Key 'source' -KeyLine $sourceLine -DefaultBody @('source_type = "local"', $sourceLine)
+  Set-TomlEntry -Lines $lines -Header ('[plugins."' + $script:PluginName + '@' + $script:MarketName + '"]') -Key 'enabled' -KeyLine 'enabled = true' -DefaultBody @('enabled = true')
+
+  $text = ($lines -join "`n").TrimEnd() + "`n"
+  if ($text -ne $raw) {
+    if (Test-Path -LiteralPath $configPath) {
+      $backup = $configPath + '.bak-lingda-' + (Get-Date).ToString('yyyyMMdd-HHmmss')
+      Copy-Item -LiteralPath $configPath -Destination $backup -Force
+    }
+    [IO.File]::WriteAllText($configPath, $text, (New-Object Text.UTF8Encoding($false)))
+  }
+  return $configPath
 }
 
 $toolManifestHash = 'ba497dfa98187770411f782d601d771ba73cd28622e85b6563e7fef99eaa6589'
@@ -208,15 +257,14 @@ if($PrepareOnly){
     }
     if($replace){Install-Runtime -BeforeReplace {Assert-WorkbenchIdle} -NeedRuntime $true -NeedMedia $false}
     $marketFile=Join-Path $script:Repo '.agents/plugins/marketplace.json'
-    $cli=Get-Command codex -ErrorAction SilentlyContinue
-    if($cli -and !$SkipPluginRegistration -and (Test-Path -LiteralPath $marketFile)){
-      $pluginId='lingda-workbench-bridge@lingda-workbench-bridge-local'
-      $pluginPath=[IO.Path]::GetFullPath((Join-Path $script:Repo 'plugin'))
-      $installed=(& $cli.Source plugin list --json 2>$null | Out-String | ConvertFrom-Json).installed
-      $owned=$installed | Where-Object {$_.pluginId -eq $pluginId -and $_.enabled -and $_.source.path -eq $pluginPath}
-      if($owned){
+    $pluginJsonPath=Join-Path $script:Repo 'plugin/.codex-plugin/plugin.json'
+    if(!$SkipPluginRegistration -and ((Test-Path -LiteralPath $marketFile) -or (Test-Path -LiteralPath $pluginJsonPath))){
+      $pluginId=$script:PluginName + '@' + $script:MarketName
+      try { $null = Sync-CodexConfig -MarketRoot $script:Repo } catch { Warn ('Codex 插件配置同步失败：' + $_.Exception.Message) }
+      $cli=Get-Command codex -ErrorAction SilentlyContinue
+      if($cli){
+        & $cli.Source plugin marketplace add $script:Repo --json 2>$null | Out-Null
         & $cli.Source plugin add $pluginId --json 2>$null | Out-Null
-        if($LASTEXITCODE -ne 0){throw '当前工作台的 Codex 插件更新失败，请重新启动安装脚本。'}
       }
     }
     exit 0
@@ -332,46 +380,26 @@ if ($pluginReady -and -not $SkipPluginRegistration) {
     if ($LASTEXITCODE -eq 0) { $registered = $true }
   }
 
-  if (-not $registered) {
-    Say 'Codex 命令注册未成功，改用用户配置文件注册（只写当前用户目录）…'
-    $codexHome = $env:CODEX_HOME
-    if (-not $codexHome) { $codexHome = Join-Path $env:USERPROFILE '.codex' }
-    try {
-      if (-not (Test-Path -LiteralPath $codexHome)) { New-Item -ItemType Directory -Path $codexHome -Force | Out-Null }
-      $configPath = Join-Path $codexHome 'config.toml'
-      $text = ''
-      if (Test-Path -LiteralPath $configPath) { $text = [IO.File]::ReadAllText($configPath, [Text.Encoding]::UTF8) }
-      $marketPattern = '(?m)^\[' + [regex]::Escape('marketplaces.' + $script:MarketName) + '\]\s*$'
-      if ($text -notmatch $marketPattern) {
-        $text += [Environment]::NewLine + '[marketplaces.' + $script:MarketName + ']' + [Environment]::NewLine +
-          'source_type = "local"' + [Environment]::NewLine +
-          "source = '" + $marketRoot.Replace("'", "''") + "'" + [Environment]::NewLine
-      }
-      $pluginKey = $script:PluginName + '@' + $script:MarketName
-      $pluginPattern = '(?m)^\[' + [regex]::Escape('plugins."' + $pluginKey + '"') + '\]\s*$'
-      if ($text -notmatch $pluginPattern) {
-        $text += [Environment]::NewLine + '[plugins."' + $pluginKey + '"]' + [Environment]::NewLine + 'enabled = true' + [Environment]::NewLine
-      }
-      if (Test-Path -LiteralPath $configPath) {
-        $backup = $configPath + '.bak-lingda-' + (Get-Date).ToString('yyyyMMdd-HHmmss')
-        Copy-Item -LiteralPath $configPath -Destination $backup -Force
-      }
-      [IO.File]::WriteAllText($configPath, $text, (New-Object Text.UTF8Encoding($false)))
-      $registered = $true
-      Say ('插件已写入 Codex 配置：' + $configPath)
-    } catch {
-      $detailLog = Join-Path $script:Repo '.lifecycle\plugin-register.log'
-      try {
-        $logDir = Split-Path -Parent $detailLog
-        if (-not (Test-Path -LiteralPath $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
-        [IO.File]::AppendAllText($detailLog, ((Get-Date).ToString('o') + ' ' + $_.Exception.Message + [Environment]::NewLine), (New-Object Text.UTF8Encoding($false)))
-      } catch { }
-      Warn '插件注册没有完成：可能是 Codex 正在运行占用了配置，或当前 Windows 用户没有配置目录写权限。网页仍可用，但 Codex 暂时不能驱动工作台；请关闭 Codex 后重试一次。'
+  try {
+    $configPath = Sync-CodexConfig -MarketRoot $marketRoot
+    $registered = $true
+    $sourceLine = "source = '" + $marketRoot.Replace("'", "''") + "'"
+    if ([IO.File]::ReadAllText($configPath, [Text.Encoding]::UTF8).Contains($sourceLine)) {
+      Say ('插件配置已核对：' + $configPath)
+    } else {
+      Warn '插件配置已写入，但没有核对到当前安装目录，请关闭 Codex 后重新运行安装脚本。'
     }
-  } else {
-    Say '插件已通过 Codex 注册'
+  } catch {
+    $detailLog = Join-Path $script:Repo '.lifecycle\plugin-register.log'
+    try {
+      $logDir = Split-Path -Parent $detailLog
+      if (-not (Test-Path -LiteralPath $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
+      [IO.File]::AppendAllText($detailLog, ((Get-Date).ToString('o') + ' ' + $_.Exception.Message + [Environment]::NewLine), (New-Object Text.UTF8Encoding($false)))
+    } catch { }
+    Warn '插件注册没有完成：可能是 Codex 正在运行占用了配置，或当前 Windows 用户没有配置目录写权限。网页仍可用，但 Codex 暂时不能驱动工作台；请关闭 Codex 后重试一次。'
   }
   if (-not $registered) { Warn '本次未完成插件注册，工作台网页功能不受影响。' }
+  Say '若 Codex 正在运行，请完全退出后重新打开，并新开一个对话，插件才会加载最新工具。'
 } elseif (-not $SkipPluginRegistration) {
   Warn '仓库内没有找到插件包（plugin 或 .agents\plugins\marketplace.json），跳过插件注册。'
 }
